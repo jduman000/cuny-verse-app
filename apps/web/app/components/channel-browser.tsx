@@ -22,18 +22,18 @@ export default function ChannelBrowser() {
   );
 
   return (
-    <section aria-labelledby="channel-browser-heading" className="space-y-4">
+    <section aria-labelledby="channel-browser-heading" className="space-y-6">
       <div>
-        <h2 id="channel-browser-heading" className="text-xl font-semibold">
-          Find a class channel
+        <h2 id="channel-browser-heading" className="text-2xl font-bold tracking-tight text-blue-950 sm:text-3xl">
+          Queens College — sample channels
         </h2>
-        <p className="text-sm text-neutral-500">
-          Sample channels for this prototype. These are not live class discussions.
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600">
+          Explore the search with three illustrative courses. Queens College is our sample campus; CUNYVerse is intended for students across CUNY. These are not live class discussions.
         </p>
       </div>
 
-      <div className="space-y-2">
-        <label htmlFor="class-search" className="block font-medium">
+      <div className="max-w-xl space-y-2">
+        <label htmlFor="class-search" className="block text-sm font-semibold text-slate-800">
           Search classes
         </label>
         <input
@@ -42,25 +42,26 @@ export default function ChannelBrowser() {
           value={searchText}
           onChange={(event) => setSearchText(event.target.value)}
           placeholder="Try CS 211 or programming"
-          className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder:text-slate-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         />
       </div>
 
-      <p role="status" className="text-sm text-neutral-600">
+      <p role="status" className="text-sm text-slate-600">
         {filteredChannels.length === 0
           ? "No classes found. Try another search."
           : `${filteredChannels.length} sample ${filteredChannels.length === 1 ? "channel" : "channels"} found.`}
       </p>
 
       {filteredChannels.length > 0 && (
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid gap-4 md:grid-cols-3">
           {filteredChannels.map((channel) => (
             <li
               key={channel.code}
-              className="rounded-lg border border-neutral-200 bg-neutral-50 p-5"
+              className="rounded-2xl border border-slate-200 bg-slate-50 p-6"
             >
-              <h3 className="font-semibold">{channel.code}</h3>
-              <p className="mt-1 text-neutral-600">{channel.name}</p>
+              <p className="mb-5 text-xs font-semibold uppercase tracking-wider text-blue-700">Sample channel</p>
+              <h3 className="text-xl font-bold text-blue-950">{channel.code}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">{channel.name}</p>
             </li>
           ))}
         </ul>

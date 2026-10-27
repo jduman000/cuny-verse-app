@@ -7,12 +7,16 @@ type: feature
 Students need a way to find a class discussion space. A small browser of sample channels establishes the first part of that journey and introduces components and state before persistent channels are added.
 
 ## Where it lives
-- `apps/web/app/page.tsx`: homepage heading, existing development identity, and channel-browser composition.
-- `apps/web/app/components/channel-browser.tsx`: proposed client component containing sample channel data, search state, and results.
+- `apps/web/app/page.tsx`: responsive homepage, introduction, prototype label, sample-channel composition, and development-details footer.
+- `apps/web/app/layout.tsx`: page metadata and full-width responsive shell.
+- `apps/web/app/components/channel-browser.tsx`: client component containing sample channel data, search state, and results.
 - `docs/specs/channels/channel-browser.md`: this behavior contract.
 
 ## Behavior
-- The homepage displays “CUNYVerse — Queens College” and identifies the course list as sample data.
+- The homepage displays “CUNYVerse” with the subtitle “Connect with students across CUNY.” Its introduction explains the community idea, and a visible prototype label distinguishes the current sample browser from planned discussion features.
+- The introduction and sample cards adapt to narrow and wide screens. Sample cards remain informational; layout changes introduce no membership or posting actions.
+- The browser-tab title is “CUNYVerse | Your CUNY community”.
+- The channel browser's section heading is “Queens College — sample channels”, identifying the current sample campus without restricting the app's overall identity.
 - The browser lists these illustrative courses in this order: CS 111 — Introduction to Programming; CS 211 — Object-Oriented Programming in C++; CS 313 — Data Structures. These are examples, not a live course catalog.
 - A text input has a visible, associated “Search classes” label.
 - Typing filters the list immediately by a substring of either course code or course name, ignoring letter case and leading or trailing search whitespace.
@@ -21,13 +25,14 @@ Students need a way to find a class discussion space. A small browser of sample 
 - Clearing the input restores all channels in their original order.
 - Refreshing the page clears the search because it exists only in component state.
 - Sample cards are informational; they do not offer join or discussion actions.
-- The page preserves the existing development identity and health-check link. The starter's identity stub remains in use; this feature adds no signed-out access rule.
+- A footer disclosure labeled “Development details” contains the existing development identity, an explanation that it is not student verification, and the health-check link. The starter's identity stub remains in use; this feature adds no signed-out access rule.
 - Filtering makes no API request, database query, or write. Resource IDs, ownership rejection, and atomic writes do not apply to this local sample list. No input is rejected; unmatched text produces an empty result.
 
 ## Examples
 | State / input | Behavior |
 |---|---|
 | Initial visit or empty input | All three sample channels appear. |
+| Initial visit: page identity | The main heading is “CUNYVerse”; Queens College appears in the sample-channel section heading. |
 | `cs 211` | Only the CS 211 sample appears. |
 | `PROGRAMMING` | CS 111 and CS 211 appear. |
 | `  cs 313  ` | Only the CS 313 sample appears. |
@@ -39,9 +44,11 @@ Students need a way to find a class discussion space. A small browser of sample 
 ## Verify
 - From the repository root, run `pnpm test`, `pnpm typecheck`, and `pnpm build`; each succeeds before the change is considered complete.
 - Run `pnpm dev`, open `http://localhost:3000`, and perform every example above.
+- Confirm the main heading, subtitle, and sample-channel section heading match the Behavior section.
 - Use only the keyboard to reach the search input with Tab, type a query, select its text, and clear it. Confirm the visible label identifies the input and the focus indicator is visible.
 - In browser developer tools, confirm typing produces no channel-search API requests.
-- Confirm the development identity still appears and `/api/health` remains accessible with a healthy database.
+- Open “Development details” with the keyboard and confirm the development identity appears and the health-check link works with a healthy database.
+- At 390 px and 1280 px viewport widths, verify no horizontal scrolling or clipped text, a single-column phone layout, and a three-column desktop card layout. Confirm the browser-tab title matches the Behavior section.
 - These checks are required before completion; this specification does not assert that a particular verification run has passed.
 
 ## Constraints & decisions
