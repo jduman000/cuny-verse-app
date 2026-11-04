@@ -12,3 +12,81 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+model Student {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  major     String?
+  bio       String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  memberships  SpaceMember[]
+  posts        Post[]
+  studySessions StudySession[]
+}
+
+model College {
+  id           String   @id @default(cuid())
+  name         String   @unique
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  spaces       Space[]
+}
+
+model Space {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  collegeId   String
+  college     College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  members     SpaceMember[]
+  posts       Post[]
+  studySessions StudySession[]
+}
+
+model SpaceMember {
+  id        String   @id @default(cuid())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  spaceId   String
+  space     Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, spaceId]) // A student can only join a specific space once
+}
+
+model Post {
+  id        String   @id @default(cuid())
+  title     String
+  content   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  authorId String
+  author   Student  @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  spaceId   String
+  space     Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+}
+
+model StudySession {
+  id            String   @id @default(cuid())
+  title         String
+  location      String   
+  scheduledTime DateTime
+  maxAttendees  Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  organizerId String
+  organizer   Student @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+
+  spaceId     String
+  space       Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+}
