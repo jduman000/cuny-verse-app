@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import { currentUserId } from "@project/auth";
 import ChannelBrowser from "./components/channel-browser";
+import MyPosts, { PostsLoading } from "./components/my-posts";
 
 export const dynamic = "force-dynamic";
 
@@ -59,6 +61,19 @@ export default async function Home() {
         <div className="border-t border-slate-200 py-10 sm:py-14">
           <ChannelBrowser />
         </div>
+        <section aria-labelledby="my-posts-heading" className="space-y-6 border-t border-slate-200 py-10 sm:py-14">
+          <div>
+            <h2 id="my-posts-heading" className="text-2xl font-bold tracking-tight text-blue-950 sm:text-3xl">
+              My posts
+            </h2>
+            <p className="mt-3 text-sm text-slate-600">
+              Posts by the current user, newest first.
+            </p>
+          </div>
+          <Suspense fallback={<PostsLoading />}>
+            <MyPosts />
+          </Suspense>
+        </section>
       </main>
 
       <footer className="flex flex-col gap-4 border-t border-slate-200 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
