@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { filterChannels } from "./channel-filter";
 
 // This is an initial prototype selection, not the full CUNY directory.
 const sampleColleges = [
@@ -21,7 +22,6 @@ export default function ChannelBrowser() {
   // Each input has its own state; the displayed cards are derived from both.
   const [collegeId, setCollegeId] = useState("queens-college");
   const [searchText, setSearchText] = useState("");
-  const query = searchText.trim().toLowerCase();
 
   const selectedCollege = sampleColleges.find((college) => college.id === collegeId) ?? sampleColleges[0];
   const collegeChannels = sampleChannels.filter((channel) => channel.collegeId === collegeId);
@@ -34,11 +34,7 @@ export default function ChannelBrowser() {
   }
 
   // Calculate the results from state instead of storing a second copy.
-  const filteredChannels = collegeChannels.filter(
-    (channel) =>
-      channel.code.toLowerCase().includes(query) ||
-      channel.name.toLowerCase().includes(query),
-  );
+  const filteredChannels = filterChannels(sampleChannels, collegeId, searchText);
 
   return (
     <section aria-labelledby="channel-browser-heading" className="space-y-6">
