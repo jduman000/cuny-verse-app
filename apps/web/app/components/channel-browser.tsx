@@ -1,22 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { filterChannels } from "./channel-filter";
-
-// This is an initial prototype selection, not the full CUNY directory.
-const sampleColleges = [
-  { id: "queens-college", name: "Queens College" },
-  { id: "brooklyn-college", name: "Brooklyn College" },
-  { id: "hunter-college", name: "Hunter College" },
-  { id: "city-college", name: "City College" },
-];
-
-// These are illustrative courses, not a live course catalog.
-const sampleChannels = [
-  { collegeId: "queens-college", code: "CS 111", name: "Introduction to Programming" },
-  { collegeId: "queens-college", code: "CS 211", name: "Object-Oriented Programming in C++" },
-  { collegeId: "queens-college", code: "CS 313", name: "Data Structures" },
-];
+import { getSampleChannelId, sampleChannels, sampleColleges } from "./sample-channels";
 
 export default function ChannelBrowser() {
   // Each input has its own state; the displayed cards are derived from both.
@@ -106,12 +93,18 @@ export default function ChannelBrowser() {
         <ul className="grid gap-4 md:grid-cols-3">
           {filteredChannels.map((channel) => (
             <li
-              key={channel.code}
-              className="rounded-2xl border border-slate-200 bg-slate-50 p-6"
+              key={getSampleChannelId(channel)}
+              className="rounded-2xl border border-slate-200 bg-slate-50"
             >
-              <p className="mb-5 text-xs font-semibold uppercase tracking-wider text-blue-700">Sample channel</p>
-              <h3 className="text-xl font-bold text-blue-950">{channel.code}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{channel.name}</p>
+              <Link
+                href={`/channels/${getSampleChannelId(channel)}`}
+                className="block h-full rounded-2xl p-6 transition-colors hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700"
+              >
+                <p className="mb-5 text-xs font-semibold uppercase tracking-wider text-blue-700">Sample channel</p>
+                <h3 className="text-xl font-bold text-blue-950">{channel.code}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">{channel.name}</p>
+                <span className="mt-5 inline-block text-sm font-semibold text-blue-700">View sample channel →</span>
+              </Link>
             </li>
           ))}
         </ul>
