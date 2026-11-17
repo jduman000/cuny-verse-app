@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import ChannelDiscussion from "../../components/channel-discussion";
 import { findSampleChannel, sampleColleges } from "../../components/sample-channels";
 
 type ChannelPageProps = {
@@ -42,14 +43,16 @@ export default async function ChannelPage({ params }: ChannelPageProps) {
           </p>
         </section>
 
-        <section aria-labelledby="discussion-heading" className="rounded-2xl border border-slate-200 bg-slate-50 p-6 sm:p-8">
-          <h2 id="discussion-heading" className="text-xl font-semibold text-blue-950">
-            Discussions are coming soon.
-          </h2>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600">
-            We’re planning a place for classmates to ask questions and share resources.
-            Posting, replies, and joining this channel are future features.
-          </p>
+        <section aria-labelledby="discussion-heading" className="space-y-5 rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-8">
+          <div>
+            <h2 id="discussion-heading" className="text-xl font-semibold text-blue-950">
+              Discussion
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
+              Ask questions and share resources with classmates. Newest posts first.
+            </p>
+          </div>
+          <ChannelDiscussion channelId={channelId} />
         </section>
       </main>
     </div>
