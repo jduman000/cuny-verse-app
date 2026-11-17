@@ -11,15 +11,24 @@ All public routes are defined under `app/api/`:
 
 | Route | Method | Purpose |
 |---|---|---|
-| `/` | GET | Home page — boilerplate welcome message |
-| `/api/health` | GET | Health check — is the process alive? Can it reach the DB? |
+| `/login` | GET | Sign in or sign up with an emailed code (public) |
+| `/welcome` | GET | Name form after first sign-up |
+| `/` | GET | Home page (sign-in required) |
+| `/channels/[channelId]` | GET | Sample class channel (sign-in required) |
+| `/api/auth/*` | GET, POST | Better Auth endpoints (public) |
+| `/api/posts` | GET, POST | The signed-in student's posts |
+| `/api/health` | GET | Health check — is the process alive? Can it reach the DB? (public) |
+
+`middleware.ts` redirects signed-out page requests to `/login` and answers
+signed-out API requests with 401. See `docs/specs/auth.md`.
 
 ## Dependencies
 
 - `@project/db` — the Prisma client and generated types
 - `@project/services` — queue, storage, and notify adapters
 - `@project/domain` — Zod schemas and database queries (empty on main, populated on example branches)
-- `@project/auth` — the `currentUserId()` dev identity stub
+- `@project/auth` — Better Auth sign-in, `currentUserId()` and `requireStudent()`
+- `better-auth` — the browser client (`lib/auth-client.ts`) and the `/api/auth` handler
 - `@project/log` — pino logger
 
 ## Consumers

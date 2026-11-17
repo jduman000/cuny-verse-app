@@ -39,6 +39,12 @@ All exports come from `src/index.ts`:
 | `stagePayload(entityId, type)` | Returns a JSON string for `pg_notify` with a current timestamp |
 | `onStage(entityId, handler)` | Subscribes to live events via Postgres `LISTEN` on the `events` channel; returns an unsubscribe function |
 
+### Email (`src/email.ts`)
+
+| Export | What it does |
+|---|---|
+| `sendSignInCode(email, code)` | Sends a sign-in code. No `RESEND_API_KEY` → logs it (dev only; throws in production). Key set → sends through Resend's HTTP API from `EMAIL_FROM`. |
+
 ## Dependencies
 
 - `@project/log` — pino logger
@@ -50,6 +56,7 @@ All exports come from `src/index.ts`:
 
 - `apps/web` — via `@project/services`
 - `apps/worker` — via `@project/services`
+- `packages/auth` — `sendSignInCode`
 
 ## The environment variable
 
@@ -59,6 +66,16 @@ AZURE_STORAGE_CONNECTION_STRING=
 
 Unset → Azurite (local emulator, started by `pnpm dev`). Set → real Azure
 Storage. The `notify.ts` module uses `DATABASE_URL` (shared with `@project/db`).
+
+Email uses its own pair:
+
+```env
+RESEND_API_KEY=
+EMAIL_FROM="CUNYVerse <no-reply@your-domain>"
+```
+
+Unset → the code is logged in the dev terminal. Set → sent through Resend.
+`EMAIL_FROM` must be on a domain verified in Resend.
 
 ## When to add a new adapter
 

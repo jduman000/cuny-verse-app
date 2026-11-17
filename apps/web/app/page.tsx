@@ -1,12 +1,13 @@
 import { Suspense } from "react";
-import { currentUserId } from "@project/auth";
+import { requireStudent } from "@project/auth";
 import ChannelBrowser from "./components/channel-browser";
 import MyPosts, { PostsLoading } from "./components/my-posts";
+import SignOutButton from "./components/sign-out-button";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const userId = await currentUserId();
+  const student = await requireStudent();
 
   return (
     <div className="mx-auto max-w-6xl px-5 sm:px-8">
@@ -14,9 +15,15 @@ export default async function Home() {
         <span className="text-xl font-extrabold tracking-tight text-blue-950">
           CUNY<span className="text-blue-700">Verse</span>
         </span>
-        <span className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-800">
-          Student project · Prototype
-        </span>
+        <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+          <span className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-800">
+            Student project · Prototype
+          </span>
+          <span className="text-sm text-slate-700">
+            Signed in as <strong className="font-semibold text-blue-950">{student.name}</strong>
+          </span>
+          <SignOutButton />
+        </div>
       </header>
 
       <main>
@@ -83,7 +90,7 @@ export default async function Home() {
             Development details
           </summary>
           <div className="mt-3 space-y-2">
-            <p>Development identity: <code>{userId}</code> (not student verification)</p>
+            <p>Signed in as <code>{student.email}</code></p>
             <a href="/api/health" className="inline-block rounded text-blue-700 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4">
               Check health →
             </a>
