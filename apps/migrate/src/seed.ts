@@ -54,7 +54,35 @@ async function main() {
     },
   });
 
-  console.log("seed: created demo student, space, membership, and post");
+  const classmate = await prisma.student.upsert({
+    where: { id: "demo-classmate" },
+    update: { name: "Alex Rivera" },
+    create: { id: "demo-classmate", email: "demo-classmate@cuny.example", name: "Alex Rivera" },
+  });
+
+  await prisma.post.upsert({
+    where: { id: "starter-discussion-post" },
+    update: {},
+    create: {
+      id: "starter-discussion-post",
+      title: "Anyone else stuck on pointers in Lab 3?",
+      content: "The segfault happens when I delete the array. Happy to compare notes.",
+      authorId: classmate.id,
+      spaceId: space.id,
+    },
+  });
+  await prisma.reply.upsert({
+    where: { id: "starter-discussion-reply" },
+    update: {},
+    create: {
+      id: "starter-discussion-reply",
+      content: "Use delete[] for arrays allocated with new[] — that fixed it for me.",
+      authorId: student.id,
+      postId: "starter-discussion-post",
+    },
+  });
+
+  console.log("seed: created demo students, space, membership, posts, and a reply");
 }
 
 main().catch((err) => {
