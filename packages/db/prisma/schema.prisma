@@ -28,6 +28,7 @@ model Student {
   updatedAt     DateTime @updatedAt
   memberships   SpaceMember[]
   posts         Post[]
+  replies       Reply[]
   studySessions StudySession[]
   sessions      Session[]
   accounts      Account[]
@@ -80,6 +81,25 @@ model Post {
 
   spaceId   String
   space     Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  replies   Reply[]
+
+  @@index([spaceId, createdAt])
+}
+
+model Reply {
+  id        String   @id @default(cuid())
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  authorId String
+  author   Student  @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  postId   String
+  post     Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId, createdAt])
 }
 
 model StudySession {
