@@ -4,6 +4,7 @@ import { z } from "zod";
 export const CreateChannelPost = z.object({
   title: z.string({ required_error: "Title is required" }).trim().min(1, "Title is required").max(200),
   content: z.string().trim().max(10000).nullable().optional().default(null),
+  anonymous: z.boolean().optional().default(false),
 });
 
 export const CreateReply = z.object({

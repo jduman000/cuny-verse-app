@@ -7,4 +7,4 @@ export type { CompleteProfileInput } from "./schemas/profile";
 export { completeProfile } from "./queries/students";
 export { CreateChannelPost, CreateReply } from "./schemas/discussion";
 export type { CreateChannelPostInput, CreateReplyInput } from "./schemas/discussion";
-export { createChannelPost, createReply, listChannelPosts } from "./queries/discussions";
+export { createChannelPost, createReply, joinChannel, listChannelPosts } from "./queries/discussions";

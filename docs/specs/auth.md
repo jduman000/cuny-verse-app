@@ -65,7 +65,8 @@ every route handler calls `currentUserId()`.
 | | Local dev / tests | Production |
 |---|---|---|
 | Signing secret | built-in dev secret | `BETTER_AUTH_SECRET` (required; Better Auth refuses to start without it) |
-| Base URL | `http://localhost:3000` | `BETTER_AUTH_URL` |
+| Base URL | `http://localhost:3000` unless `BETTER_AUTH_URL` configures a proxy | `BETTER_AUTH_URL` |
+| Trusted origin | configured base URL and `http://localhost:3000` | configured base URL only |
 | Code delivery | logged to the `pnpm dev` terminal | Resend via `RESEND_API_KEY` + `EMAIL_FROM`; throws if unset, so codes never reach logs |
 | Rate limiting | off | on, stored in the database (shared across instances) |
 

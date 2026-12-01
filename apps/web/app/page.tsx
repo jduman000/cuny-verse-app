@@ -58,8 +58,8 @@ export default async function Home() {
             <div className="mt-7 border-t border-blue-200 pt-5">
               <p className="text-sm font-semibold text-blue-950">Where we’re headed</p>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                Campus and class discussions, helpful resources, and study connections.
-                These features are planned; this prototype starts with browsing sample channels.
+                Browse sample class channels, join a Queens College space, and start a discussion.
+                Broader campus channels and study-session scheduling are planned.
               </p>
             </div>
           </aside>

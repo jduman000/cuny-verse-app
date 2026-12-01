@@ -6,6 +6,16 @@ describe("CreateChannelPost", () => {
     const result = CreateChannelPost.safeParse({ title: "Midterm review?" });
     expect(result.success).toBe(true);
     expect(result.success && result.data.content).toBeNull();
+    expect(result.success && result.data.anonymous).toBe(false);
+  });
+
+  it("accepts anonymous attribution", () => {
+    const result = CreateChannelPost.safeParse({ title: "Question", anonymous: true });
+    expect(result.success && result.data.anonymous).toBe(true);
+  });
+
+  it("rejects a non-boolean anonymity value", () => {
+    expect(CreateChannelPost.safeParse({ title: "Question", anonymous: "yes" }).success).toBe(false);
   });
 
   it("rejects a blank title", () => {

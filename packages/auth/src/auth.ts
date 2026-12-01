@@ -36,6 +36,11 @@ const UNUSED_PATHS = [
 type SendCode = (email: string, code: string) => Promise<void>;
 
 export function createAuth({ sendCode }: { sendCode: SendCode }) {
+  const trustedOrigins = [
+    ...(process.env.BETTER_AUTH_URL ? [new URL(process.env.BETTER_AUTH_URL).origin] : []),
+    ...(process.env.NODE_ENV === "production" ? [] : ["http://localhost:3000"]),
+  ];
+
   return betterAuth({
     secret:
       process.env.BETTER_AUTH_SECRET ??
@@ -43,6 +48,7 @@ export function createAuth({ sendCode }: { sendCode: SendCode }) {
     baseURL:
       process.env.BETTER_AUTH_URL ??
       (process.env.NODE_ENV === "production" ? undefined : "http://localhost:3000"),
+    trustedOrigins,
     database: prismaAdapter(prisma, { provider: "postgresql" }),
     user: { modelName: "student" },
     session: {

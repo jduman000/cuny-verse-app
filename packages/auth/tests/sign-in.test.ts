@@ -72,6 +72,23 @@ describe("sending a code", () => {
     expect(sent[0]!.code).toMatch(/^\d{6}$/);
   });
 
+  it("accepts the local origin in development when a proxied base URL is configured", async () => {
+    const previousUrl = process.env.BETTER_AUTH_URL;
+    try {
+      process.env.BETTER_AUTH_URL = "https://example.app.github.dev";
+      const { createAuth } = await import("../src/auth");
+      const proxiedAuth = createAuth({ sendCode: async (email, code) => { sent.push({ email, code }); } });
+
+      await expect(proxiedAuth.api.sendVerificationOTP({
+        body: { email: EMAIL, type: "sign-in" },
+        headers: new Headers({ origin: "http://localhost:3000" }),
+      })).resolves.toBeDefined();
+    } finally {
+      if (previousUrl === undefined) delete process.env.BETTER_AUTH_URL;
+      else process.env.BETTER_AUTH_URL = previousUrl;
+    }
+  });
+
   it("does not store the code in plain text", async () => {
     await sendCode(EMAIL);
     const rows = await prisma.verification.findMany();
