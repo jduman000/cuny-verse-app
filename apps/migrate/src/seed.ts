@@ -1,6 +1,8 @@
-// Seed script: creates the demo user and starter data.
-// Safe to re-run once the data model exists.
-// Run via: pnpm db:seed
+// Seed script: creates starter data. The two demo students exist only as
+// authors of starter posts — their @cuny.example emails cannot sign in.
+// Real students sign in at /login with any @login.cuny.edu address; in local
+// dev the code is printed in the `pnpm dev` terminal.
+// Safe to re-run. Run via: pnpm db:seed
 
 import { prisma } from "@project/db";
 

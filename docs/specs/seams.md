@@ -22,7 +22,8 @@ production behavior diverge, controlled by configuration, not code branches.
 | Database (dev) | Local Postgres via `apps/db-server/` | Azure Postgres | `DATABASE_URL` |
 | Blob storage | Azurite | Azure Blob Storage | `AZURE_STORAGE_CONNECTION_STRING` |
 | Queue | Azurite | Azure Storage Queue | `AZURE_STORAGE_CONNECTION_STRING` |
-| Identity | Dev stub (`x-user-id` header, env fallback) | Real auth (OAuth, JWTs) | `ALLOW_DEV_IDENTITY` guard + package replacement |
+| Identity secret | Built-in dev secret | `BETTER_AUTH_SECRET` (required in production) | `BETTER_AUTH_SECRET` |
+| Sign-in email | Code logged to the dev terminal | Resend | `RESEND_API_KEY` (+ `EMAIL_FROM` sender address) |
 
 ## Design intent
 
@@ -31,20 +32,21 @@ production behavior diverge, controlled by configuration, not code branches.
   which one the SDK connects to.
 - **Default to running.** Every seam works out of the box with zero cloud
   setup. `pnpm dev` starts the stand-ins (Postgres, Azurite).
-- **Safe by default.** The identity stub, and any other stand-in that could
-  be a security risk, throws in production unless explicitly overridden.
+- **Safe by default.** A stand-in that could be a security risk throws in
+  production instead of running: the dev auth secret is never used there, and
+  sign-in codes are never logged there.
 - **One env var per seam.** Azure Blob and Queue share
   `AZURE_STORAGE_CONNECTION_STRING`; the database has its own
-  (`DATABASE_URL`); identity has its own (`ALLOW_DEV_IDENTITY`). Each seam
-  is a distinct env var away from production, and none requires more than
-  one.
+  (`DATABASE_URL`); the auth secret has its own (`BETTER_AUTH_SECRET`); email
+  has its own (`RESEND_API_KEY`, which also needs a sender address in
+  `EMAIL_FROM`). Each seam is a distinct env var away from production.
 
 ## ADRs
 
 - [ADR-0005](../adr/0005-pglite-tests.md) — PGlite as the test-database seam.
 - [ADR-0008](../adr/0008-azurite-seam.md) — Azurite as the blob/queue seam.
-- [ADR-0003](../adr/0003-dev-identity-stub.md) — the identity stub as the auth
-  seam.
+- [ADR-0012](../adr/0012-email-otp-better-auth.md) — email-code sign-in; the
+  auth secret and email seams.
 
 ## Adding a new seam
 

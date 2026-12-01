@@ -5,11 +5,25 @@
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./email-domain": {
+      "types": "./src/email-domain.ts",
+      "default": "./src/email-domain.ts"
+    }
+  },
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "clean": "rm -rf dist"
   },
   "dependencies": {
+    "@project/db": "workspace:*",
+    "@project/services": "workspace:*",
+    "better-auth": "1.7.15",
     "next": "15.5.21"
   },
   "devDependencies": {

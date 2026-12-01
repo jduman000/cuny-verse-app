@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { requireStudent } from "@project/auth";
 import ChannelDiscussion from "../../components/channel-discussion";
 import { findSampleChannel, sampleColleges } from "../../components/sample-channels";
 
@@ -8,6 +9,8 @@ type ChannelPageProps = {
 };
 
 export default async function ChannelPage({ params }: ChannelPageProps) {
+  await requireStudent();
+
   // Next.js supplies the dynamic part of the URL through params.
   const { channelId } = await params;
   const channel = findSampleChannel(channelId);

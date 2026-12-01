@@ -37,7 +37,8 @@ Students need a way to find a class discussion space. A college selector and sea
 - “Back to channels” returns to `/`; the selector and search reset to their defaults. The page also has a CUNYVerse home link.
 - Unknown IDs render the channel not-found page with “Channel not found” and a working “Back to channels” link. These public sample lookups do not query user-owned resources.
 - Browser and detail pages use a shared sample dataset so their course information agrees. Channel pages introduce no API request, database write, membership action, post list, or reply form.
-- A footer disclosure labeled “Development details” contains the existing development identity, an explanation that it is not student verification, and the health-check link. The starter's identity stub remains in use; this feature adds no signed-out access rule.
+- A footer disclosure labeled “Development details” contains the signed-in student's email and the health-check link.
+- The homepage and channel pages require a signed-in student with a name; signed-out visitors are redirected to `/login` (see [auth/email-sign-in.md](../auth/email-sign-in.md)). This feature adds no access rule of its own.
 - College selection and filtering make no API request, database query, or write. Resource IDs, ownership rejection, and atomic writes do not apply to this local sample list. The native selector offers only the listed prototype colleges; unmatched search text produces an empty result.
 
 ## Examples
@@ -67,7 +68,7 @@ Students need a way to find a class discussion space. A college selector and sea
 - Confirm the main heading, subtitle, and sample-channel section heading match the Behavior section.
 - Use only the keyboard to operate the college dropdown, search input, and return button. Confirm associated labels and visible focus. Search is disabled only for colleges without samples.
 - In browser developer tools, confirm college changes and typing produce no new API requests from the channel browser. The existing My posts request is independent.
-- Open “Development details” with the keyboard and confirm the development identity appears and the health-check link works with a healthy database.
+- Sign in first (see [auth/email-sign-in.md](../auth/email-sign-in.md)). Open “Development details” with the keyboard and confirm the signed-in email appears and the health-check link works with a healthy database.
 - At 390 px and 1280 px viewport widths, verify no horizontal scrolling or clipped text, a single-column phone layout, and a three-column desktop card layout. Confirm the browser-tab title matches the Behavior section.
 - Open each of the three sample cards with the mouse and keyboard; verify its URL, college, course code/name, sample label, and discussion placeholder. Open a detail URL directly and refresh it as well.
 - Verify Back to channels returns to the homepage and resets search/college state. Check the new pages at 390 px and 1280 px widths.
@@ -76,7 +77,7 @@ Students need a way to find a class discussion space. A college selector and sea
 - These checks are required before completion; this specification does not assert that a particular verification run has passed.
 
 ## Constraints & decisions
-- The homepage remains a server component so its existing development-identity lookup stays on the server. The interactive channel browser is a client component; the separate My posts component is documented in its own feature specification.
+- The homepage remains a server component so its session lookup stays on the server. The interactive channel browser is a client component; the separate My posts component is documented in its own feature specification.
 - Public sample data is shared within the web app and is independent of database Space IDs. There is no database or domain query in this increment.
 - The prototype offers four college choices; its sample data exists only for Queens College. Selection does not verify enrollment or persist a user preference.
 - Search uses substring matching without fuzzy matching or pagination because the list contains only three examples.
@@ -85,6 +86,6 @@ Students need a way to find a class discussion space. A college selector and sea
 
 ## Out of scope
 - Persistent channels, membership, joining, replies, and resource sharing are not implemented by this feature.
-- Real sign-in, college email verification, and enrollment verification: feature specifications are not supplied for this increment.
+- Sign-in and CUNY email verification are described in [auth/email-sign-in.md](../auth/email-sign-in.md). Enrollment verification is not specified yet.
 - Complete CUNY directory coverage, live course catalogs, saved college preferences, student-created channels, and study-session scheduling are deferred.
 - Post APIs and the My posts section are described in [community/posts.md](../community/posts.md); this selector does not change that feature.

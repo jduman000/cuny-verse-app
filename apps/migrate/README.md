@@ -9,7 +9,7 @@ db-server auto-applies migrations on boot.
 | Script | Command | Purpose |
 |---|---|---|
 | `src/index.ts` | `pnpm db:migrate` | Apply pending migrations over the wire |
-| `src/seed.ts` | `pnpm db:seed` | Seed the demo user and starter items |
+| `src/seed.ts` | `pnpm db:seed` | Seed Queens College and its starter space |
 
 ## Dependencies
 
@@ -31,6 +31,7 @@ Requires the database server running (start it with `pnpm dev` or `pnpm db:dev`)
 
 ## The seed data
 
-The seed creates a single user (`demo-user`) with three starter items. It's safe
-to re-run — users upsert by ID, and items are only created if the user has none.
-Edit `src/seed.ts` to change the starting data.
+The seed creates Queens College and a starter space (`space-queens-college`).
+It's safe to re-run: rows upsert by id. Students are not seeded; sign in at
+`/login` with any `@login.cuny.edu` address and copy the code from the
+`pnpm dev` terminal. Edit `src/seed.ts` to change the starting data.

@@ -17,10 +17,10 @@ apps/                           # deployable processes
 
 packages/                       # shared libraries
 ├── db/                         #   Prisma schema + client + apply-migrations
-├── services/                   #   Azure adapters (queue, storage, notify)
+├── services/                   #   Azure adapters (queue, storage, notify) + sign-in email
 ├── domain/                     #   Zod schemas + queries (web-only)
 ├── log/                        #   pino logger
-└── auth/                       #   dev identity stub
+└── auth/                       #   Better Auth email-code sign-in + identity helpers
 ```
 
 ## Dependency rules

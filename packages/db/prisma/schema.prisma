@@ -13,18 +13,25 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// Student is also the auth user: Better Auth's "user" model is mapped onto
+// this table (see packages/auth and ADR-0012). name is "" until the student
+// completes /welcome.
 model Student {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String
-  major     String?
-  bio       String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  memberships  SpaceMember[]
-  posts        Post[]
-  replies      Reply[]
+  id            String   @id @default(cuid())
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  name          String
+  image         String?
+  major         String?
+  bio           String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  memberships   SpaceMember[]
+  posts         Post[]
+  replies       Reply[]
   studySessions StudySession[]
+  sessions      Session[]
+  accounts      Account[]
 }
 
 model College {
@@ -109,4 +116,62 @@ model StudySession {
 
   spaceId     String
   space       Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+}
+
+// ── Auth (Better Auth) ─────────────────────────────────────────────────────
+// Field names follow Better Auth's core schema; userId points at Student.
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId String
+  user   Student @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  userId String
+  user   Student @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// Holds pending sign-in codes (hashed), keyed by identifier.
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+// Database-backed rate limiting, shared across app instances.
+model RateLimit {
+  id          String @id @default(cuid())
+  key         String @unique
+  count       Int
+  lastRequest BigInt
 }
