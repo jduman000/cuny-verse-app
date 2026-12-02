@@ -27,6 +27,12 @@ without a separate sign-up form.
   `{ error: { code: "UNAUTHENTICATED", message: "Sign in required" } }`.
 - A signed-in student who opens `/login` is sent to `/`, or to `/welcome` if
   they have no name yet.
+- When the app is accessed through a reverse proxy such as a Codespaces port
+  URL, `BETTER_AUTH_URL` is set to that exact public origin. Next.js allows
+  server actions from that configured host to account for the proxy while
+  retaining origin validation. In development, it also allows the exact
+  `localhost:3000` origin used by some proxies; this exception is not enabled
+  in production.
 
 ### Step 1: email
 - `/login` shows the CUNYVerse introduction and a form headed "Sign in or sign up" with a labeled "CUNY Login email" field and a "Send code" button. A hint says only @login.cuny.edu addresses can sign in.

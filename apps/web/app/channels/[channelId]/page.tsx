@@ -9,7 +9,7 @@ type ChannelPageProps = {
 };
 
 export default async function ChannelPage({ params }: ChannelPageProps) {
-  await requireStudent();
+  const student = await requireStudent();
 
   // Next.js supplies the dynamic part of the URL through params.
   const { channelId } = await params;
@@ -41,8 +41,8 @@ export default async function ChannelPage({ params }: ChannelPageProps) {
             {channel.code} — {channel.name}
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-slate-600">
-            This is an illustrative class channel for the CUNYVerse prototype,
-            not a live class discussion or confirmation of course availability.
+            This sample course does not confirm that a live class is offered;
+            use its discussion to share questions with other CUNYVerse students.
           </p>
         </section>
 
@@ -55,7 +55,7 @@ export default async function ChannelPage({ params }: ChannelPageProps) {
               Ask questions and share resources with classmates. Newest posts first.
             </p>
           </div>
-          <ChannelDiscussion channelId={channelId} />
+          <ChannelDiscussion channelId={channelId} studentName={student.name} />
         </section>
       </main>
     </div>

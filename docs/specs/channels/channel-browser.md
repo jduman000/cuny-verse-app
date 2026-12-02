@@ -4,7 +4,7 @@ type: feature
 # Students choose a college and filter its sample class channels
 
 ## Why
-Students need a way to find a class discussion space. A college selector and searchable sample channels establish the first part of that journey and introduce components and state before persistent channels are added.
+Students need a way to find a class discussion space. A college selector and searchable sample channels establish the discovery path to the limited database-backed spaces available in the prototype.
 
 ## Where it lives
 - `apps/web/app/page.tsx`: responsive homepage, introduction, prototype label, sample-channel composition, and development-details footer.
@@ -17,8 +17,8 @@ Students need a way to find a class discussion space. A college selector and sea
 - `docs/specs/channels/channel-browser.md`: this behavior contract.
 
 ## Behavior
-- The homepage displays “CUNYVerse” with the subtitle “Connect with students across CUNY.” Its introduction explains the community idea, and a visible prototype label distinguishes the current sample browser from planned discussion features.
-- The introduction and sample cards adapt to narrow and wide screens. Sample cards link to informational channel pages; they introduce no membership or posting actions.
+- The homepage displays “CUNYVerse” with the subtitle “Connect with students across CUNY.” Its introduction explains the community idea, and a visible prototype label distinguishes the sample channel catalog from a full CUNY course directory.
+- The introduction and sample cards adapt to narrow and wide screens. Sample cards link to channel pages. Queens College samples have database-backed discussions; other college choices remain illustrative samples without discussion spaces.
 - The browser-tab title is “CUNYVerse | Your CUNY community”.
 - A native dropdown has a visible, associated “Choose your college” label and these initial prototype choices, in order: Queens College, Brooklyn College, Hunter College, City College. This selection is not presented as the complete CUNY directory.
 - Queens College is selected initially. The section heading displays the selected college name followed by “— sample channels”.
@@ -33,13 +33,13 @@ Students need a way to find a class discussion space. A college selector and sea
 - Clearing the input restores all samples for the selected college in their original order.
 - The selector does not filter the separate My posts section. That section uses the current author scope described in [community/posts.md](../community/posts.md).
 - Each sample card is a keyboard-accessible link to `/channels/<channelId>`. Its ID combines the college ID and lower-case, hyphen-separated course code, such as `queens-college-cs-211`.
-- The channel page displays the college name, course code, course name, “Sample channel”, and “Discussions are coming soon.” It identifies the page as illustrative rather than a live discussion.
+- The channel page displays the college name, course code, course name, and “Sample channel”. Queens College channel pages provide the membership-gated discussion flow described in [community/discussions.md](../community/discussions.md); other colleges remain illustrative.
 - “Back to channels” returns to `/`; the selector and search reset to their defaults. The page also has a CUNYVerse home link.
 - Unknown IDs render the channel not-found page with “Channel not found” and a working “Back to channels” link. These public sample lookups do not query user-owned resources.
-- Browser and detail pages use a shared sample dataset so their course information agrees. Channel pages introduce no API request, database write, membership action, post list, or reply form.
+- Browser and detail pages use a shared sample dataset so their course information agrees. College selection and search are local state; opening a channel starts the discussion API flow.
 - A footer disclosure labeled “Development details” contains the signed-in student's email and the health-check link.
 - The homepage and channel pages require a signed-in student with a name; signed-out visitors are redirected to `/login` (see [auth/email-sign-in.md](../auth/email-sign-in.md)). This feature adds no access rule of its own.
-- College selection and filtering make no API request, database query, or write. Resource IDs, ownership rejection, and atomic writes do not apply to this local sample list. The native selector offers only the listed prototype colleges; unmatched search text produces an empty result.
+- College selection and filtering make no API request, database query, or write. Channel discussion and membership operations are specified in [community/discussions.md](../community/discussions.md). The native selector offers only the listed prototype colleges; unmatched search text produces an empty result.
 
 ## Examples
 | State / input | Behavior |
@@ -57,8 +57,8 @@ Students need a way to find a class discussion space. A college selector and sea
 | Return with “Show Queens College samples” | Queens College is selected, search is empty and enabled, and all three cards appear. |
 | Switch back with the dropdown | Same reset behavior as the return button. |
 | Refresh after selecting another college | Queens College is selected, search is empty and enabled, and all samples reappear. |
-| Open CS 211 | `/channels/queens-college-cs-211` shows Queens College and Object-Oriented Programming in C++. |
-| Open CS 111 or CS 313 | The corresponding sample channel page shows the correct course. |
+| Open CS 211 | `/channels/queens-college-cs-211` shows Queens College, Object-Oriented Programming in C++, and its discussion or join prompt. |
+| Open CS 111 or CS 313 | The corresponding channel page shows the correct course and its discussion or join prompt. |
 | Back to channels | Returns to `/` with initial college/search state. |
 | Open `/channels/unknown` | Not-found page with a return link; no sample course is guessed. |
 
@@ -67,10 +67,10 @@ Students need a way to find a class discussion space. A college selector and sea
 - Run `pnpm dev`, open `http://localhost:3000`, and perform every example above.
 - Confirm the main heading, subtitle, and sample-channel section heading match the Behavior section.
 - Use only the keyboard to operate the college dropdown, search input, and return button. Confirm associated labels and visible focus. Search is disabled only for colleges without samples.
-- In browser developer tools, confirm college changes and typing produce no new API requests from the channel browser. The existing My posts request is independent.
+- In browser developer tools, confirm college changes and typing produce no new API requests from the channel browser. Opening a channel may request its discussion; the existing My posts request is independent.
 - Sign in first (see [auth/email-sign-in.md](../auth/email-sign-in.md)). Open “Development details” with the keyboard and confirm the signed-in email appears and the health-check link works with a healthy database.
 - At 390 px and 1280 px viewport widths, verify no horizontal scrolling or clipped text, a single-column phone layout, and a three-column desktop card layout. Confirm the browser-tab title matches the Behavior section.
-- Open each of the three sample cards with the mouse and keyboard; verify its URL, college, course code/name, sample label, and discussion placeholder. Open a detail URL directly and refresh it as well.
+- Open each of the three sample cards with the mouse and keyboard; verify its URL, college, course code/name, sample label, and discussion or join prompt. Open a detail URL directly and refresh it as well.
 - Verify Back to channels returns to the homepage and resets search/college state. Check the new pages at 390 px and 1280 px widths.
 - Open `/channels/unknown` and verify the not-found message and return link. Verify an unknown route returns HTTP 404 when requested without a client-navigation stream.
 - `pnpm --dir apps/web test` includes the existing filtering tests and the sample-channel ID/lookup tests.
@@ -78,14 +78,14 @@ Students need a way to find a class discussion space. A college selector and sea
 
 ## Constraints & decisions
 - The homepage remains a server component so its session lookup stays on the server. The interactive channel browser is a client component; the separate My posts component is documented in its own feature specification.
-- Public sample data is shared within the web app and is independent of database Space IDs. There is no database or domain query in this increment.
-- The prototype offers four college choices; its sample data exists only for Queens College. Selection does not verify enrollment or persist a user preference.
+- Public sample course details are shared within the web app. The three Queens College sample IDs also identify their seeded database Spaces; other college selections have no associated Space.
+- The prototype offers four college choices; its sample channels and database-backed discussions exist only for Queens College. Selection does not verify enrollment or persist a user preference.
 - Search uses substring matching without fuzzy matching or pagination because the list contains only three examples.
 - The component uses existing project tools and styling conventions; it adds no dependencies.
-- Sample channel pages teach routing; they do not implement a shared discussion feed or replace the author-scoped My posts API.
+- Queens College channel pages use the membership-scoped discussion flow; it does not replace the author-scoped My posts API.
 
 ## Out of scope
-- Persistent channels, membership, joining, replies, and resource sharing are not implemented by this feature.
+- Expanding beyond seeded Queens College channels, student-created channels, and enrollment verification are not implemented by this feature.
 - Sign-in and CUNY email verification are described in [auth/email-sign-in.md](../auth/email-sign-in.md). Enrollment verification is not specified yet.
 - Complete CUNY directory coverage, live course catalogs, saved college preferences, student-created channels, and study-session scheduling are deferred.
 - Post APIs and the My posts section are described in [community/posts.md](../community/posts.md); this selector does not change that feature.

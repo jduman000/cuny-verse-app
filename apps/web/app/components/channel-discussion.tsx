@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 
-type Author = { id: string; name: string };
+type Author = { name: string };
 type Reply = { id: string; content: string; createdAt: string; author: Author };
 type Post = {
   id: string;
@@ -24,7 +24,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
 }
 
 function isAuthor(value: unknown): value is Author {
-  return isObject(value) && typeof value.id === "string" && typeof value.name === "string";
+  return isObject(value) && typeof value.name === "string";
 }
 
 function isReply(value: unknown): value is Reply {
@@ -74,9 +74,18 @@ const inputClassName =
 const primaryButtonClassName =
   "rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700";
 
-function NewPostForm({ channelId, onCreated }: { channelId: string; onCreated: (post: Post) => void }) {
+function NewPostForm({
+  channelId,
+  studentName,
+  onCreated,
+}: {
+  channelId: string;
+  studentName: string;
+  onCreated: (post: Post) => void;
+}) {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  const [identity, setIdentity] = useState<"named" | "anonymous">("named");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -92,7 +101,11 @@ function NewPostForm({ channelId, onCreated }: { channelId: string; onCreated: (
       const response = await fetch(`/api/channels/${encodeURIComponent(channelId)}/posts`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ title, content: content.trim() ? content : null }),
+        body: JSON.stringify({
+          title,
+          content: content.trim() ? content : null,
+          anonymous: identity === "anonymous",
+        }),
       });
       if (!response.ok) {
         setError(await errorMessage(response, "We couldn’t publish your post. Try again."));
@@ -103,6 +116,7 @@ function NewPostForm({ channelId, onCreated }: { channelId: string; onCreated: (
       onCreated(data.post);
       setTitle("");
       setContent("");
+      setIdentity("named");
     } catch {
       setError("We couldn’t publish your post. Try again.");
     } finally {
@@ -124,6 +138,31 @@ function NewPostForm({ channelId, onCreated }: { channelId: string; onCreated: (
           className={inputClassName}
         />
       </div>
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium text-slate-700">Post as</legend>
+        <label className="flex items-center gap-2 text-sm text-slate-700">
+          <input
+            type="radio"
+            name="post-identity"
+            value="named"
+            checked={identity === "named"}
+            onChange={() => setIdentity("named")}
+            className="accent-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+          />
+          {studentName}
+        </label>
+        <label className="flex items-center gap-2 text-sm text-slate-700">
+          <input
+            type="radio"
+            name="post-identity"
+            value="anonymous"
+            checked={identity === "anonymous"}
+            onChange={() => setIdentity("anonymous")}
+            className="accent-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+          />
+          Anonymous
+        </label>
+      </fieldset>
       <div className="space-y-1">
         <label htmlFor="post-content" className="text-sm font-medium text-slate-700">
           Details <span className="font-normal text-slate-500">(optional)</span>
@@ -239,9 +278,17 @@ function PostCard({ post, onReply }: { post: Post; onReply: (postId: string, rep
   );
 }
 
-export default function ChannelDiscussion({ channelId }: { channelId: string }) {
+export default function ChannelDiscussion({
+  channelId,
+  studentName,
+}: {
+  channelId: string;
+  studentName: string;
+}) {
   const [state, setState] = useState<DiscussionState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const [joining, setJoining] = useState(false);
+  const [joinError, setJoinError] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -274,6 +321,28 @@ export default function ChannelDiscussion({ channelId }: { channelId: string }) 
   function reload() {
     setState({ status: "loading" });
     setAttempt((previous) => previous + 1);
+  }
+
+  async function join() {
+    setJoining(true);
+    setJoinError(null);
+    try {
+      const response = await fetch(`/api/channels/${encodeURIComponent(channelId)}/membership`, {
+        method: "POST",
+      });
+      if (!response.ok) {
+        setJoinError(response.status === 404
+          ? "This channel isn’t available to join."
+          : "We couldn’t join this channel. Try again.");
+        return;
+      }
+      setState({ status: "loading" });
+      setAttempt((previous) => previous + 1);
+    } catch {
+      setJoinError("We couldn’t join this channel. Try again.");
+    } finally {
+      setJoining(false);
+    }
   }
 
   function addPost(post: Post) {
@@ -315,8 +384,12 @@ export default function ChannelDiscussion({ channelId }: { channelId: string }) 
       {state.status === "unavailable" && (
         <div className="rounded-2xl border border-slate-200 bg-white p-6">
           <p className="text-sm text-slate-700">
-            Discussions aren’t available for this channel. Join the channel to read and post.
+            Join this channel to read and post in its discussion.
           </p>
+          {joinError && <p role="alert" className="mt-3 text-sm text-red-700">{joinError}</p>}
+          <button type="button" onClick={join} disabled={joining} className={`${primaryButtonClassName} mt-4`}>
+            {joining ? "Joining…" : "Join channel"}
+          </button>
         </div>
       )}
 
@@ -331,7 +404,7 @@ export default function ChannelDiscussion({ channelId }: { channelId: string }) 
 
       {state.status === "success" && (
         <>
-          <NewPostForm channelId={channelId} onCreated={addPost} />
+          <NewPostForm channelId={channelId} studentName={studentName} onCreated={addPost} />
           {state.posts.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6">
               <p className="text-sm text-slate-700">No posts yet. Start the first discussion above.</p>

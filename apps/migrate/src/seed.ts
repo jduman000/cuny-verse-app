@@ -36,6 +36,20 @@ async function main() {
     },
   });
 
+  const sampleChannels = [
+    { id: "queens-college-cs-111", name: "CS 111 — Introduction to Programming" },
+    { id: "queens-college-cs-211", name: "CS 211 — Object-Oriented Programming in C++" },
+    { id: "queens-college-cs-313", name: "CS 313 — Data Structures" },
+  ];
+
+  for (const channel of sampleChannels) {
+    await prisma.space.upsert({
+      where: { id: channel.id },
+      update: { name: channel.name, collegeId: college.id },
+      create: { ...channel, collegeId: college.id },
+    });
+  }
+
   await prisma.spaceMember.upsert({
     where: {
       studentId_spaceId: { studentId: student.id, spaceId: space.id },
@@ -43,6 +57,16 @@ async function main() {
     update: {},
     create: { studentId: student.id, spaceId: space.id },
   });
+
+  for (const channel of sampleChannels) {
+    await prisma.spaceMember.upsert({
+      where: {
+        studentId_spaceId: { studentId: student.id, spaceId: channel.id },
+      },
+      update: {},
+      create: { studentId: student.id, spaceId: channel.id },
+    });
+  }
 
   await prisma.post.upsert({
     where: { id: "starter-post" },
@@ -64,13 +88,13 @@ async function main() {
 
   await prisma.post.upsert({
     where: { id: "starter-discussion-post" },
-    update: {},
+    update: { spaceId: "queens-college-cs-111" },
     create: {
       id: "starter-discussion-post",
       title: "Anyone else stuck on pointers in Lab 3?",
       content: "The segfault happens when I delete the array. Happy to compare notes.",
       authorId: classmate.id,
-      spaceId: space.id,
+      spaceId: "queens-college-cs-111",
     },
   });
   await prisma.reply.upsert({

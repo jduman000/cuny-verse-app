@@ -32,18 +32,53 @@ beforeAll(async () => {
 
 describe("channel discussions", () => {
   it("lets a member post and reply, newest posts first and replies oldest first", async () => {
-    const first = await domain.createChannelPost("member", "channel", { title: "First", content: null });
-    const second = await domain.createChannelPost("member", "channel", { title: "Second", content: "Body" });
-    expect(first?.author.name).toBe("Member");
+    const first = await domain.createChannelPost("member", "channel", {
+      title: "First",
+      content: null,
+      anonymous: false,
+    });
+    expect(first).not.toBeNull();
+    if (!first) throw new Error("Member could not create a post");
+    const second = await domain.createChannelPost("member", "channel", {
+      title: "Second",
+      content: "Body",
+      anonymous: true,
+    });
+    expect(first.author.name).toBe("Member");
     expect(second).not.toBeNull();
+    if (!second) throw new Error("Member could not create a post");
+    expect(second.author.name).toBe("Anonymous");
+    expect("id" in second.author).toBe(false);
+    expect("authorId" in second).toBe(false);
+    expect((await prisma.post.findUniqueOrThrow({ where: { id: second.id } })).authorId).toBe("member");
 
-    await domain.createReply("member", first!.id, { content: "Reply one" });
-    await domain.createReply("member", first!.id, { content: "Reply two" });
+    await domain.createReply("member", first.id, { content: "Reply one" });
+    await domain.createReply("member", first.id, { content: "Reply two" });
 
     const result = await domain.listChannelPosts("member", "channel");
     expect(result?.posts.map((post) => post.title)).toEqual(["Second", "First"]);
-    const firstPost = result!.posts.find((post) => post.id === first!.id)!;
+    expect(result?.posts[0]?.author.name).toBe("Anonymous");
+    expect("id" in result!.posts[0]!.author).toBe(false);
+    const firstPost = result!.posts.find((post) => post.id === first.id)!;
     expect(firstPost.replies.map((reply) => reply.content)).toEqual(["Reply one", "Reply two"]);
+  });
+
+  it("lets a signed-in student join a channel once, but not join an unknown channel", async () => {
+    expect(await domain.joinChannel("outsider", "no-such-channel")).toBeNull();
+    expect(await domain.joinChannel("outsider", "other-channel")).toEqual({ spaceId: "other-channel" });
+    expect(await domain.joinChannel("outsider", "other-channel")).toEqual({ spaceId: "other-channel" });
+    expect(
+      await prisma.spaceMember.count({
+        where: { studentId: "outsider", spaceId: "other-channel" },
+      }),
+    ).toBe(1);
+
+    const post = await domain.createChannelPost("outsider", "other-channel", {
+      title: "I joined",
+      content: null,
+      anonymous: false,
+    });
+    expect(post?.author.name).toBe("Outsider");
   });
 
   it("hides a channel from non-members and unknown ids", async () => {
@@ -54,7 +89,11 @@ describe("channel discussions", () => {
 
   it("refuses posts and replies from non-members without writing", async () => {
     const before = await prisma.post.count();
-    expect(await domain.createChannelPost("outsider", "channel", { title: "Nope", content: null })).toBeNull();
+    expect(await domain.createChannelPost("outsider", "channel", {
+      title: "Nope",
+      content: null,
+      anonymous: false,
+    })).toBeNull();
     expect(await prisma.post.count()).toBe(before);
 
     const post = await prisma.post.findFirstOrThrow({ where: { spaceId: "channel" } });
