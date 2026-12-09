@@ -16,6 +16,9 @@ const nextConfig: NextConfig = {
   },
   // PGlite ships WASM; let Node load it directly instead of bundling.
   serverExternalPackages: ["@electric-sql/pglite", "pglite-prisma-adapter"],
+  outputFileTracingIncludes: {
+    "/*": ["../../packages/db/src/generated/prisma/**/*"],
+  },
 };
 
 export default nextConfig;
