@@ -3,15 +3,23 @@
 import Link from "next/link";
 import { useState } from "react";
 import { filterChannels } from "./channel-filter";
-import { getSampleChannelId, sampleChannels, sampleColleges } from "./sample-channels";
+import {
+  getSampleChannelId,
+  sampleChannels,
+  sampleColleges,
+} from "./sample-channels";
 
 export default function ChannelBrowser() {
   // Each input has its own state; the displayed cards are derived from both.
   const [collegeId, setCollegeId] = useState("queens-college");
   const [searchText, setSearchText] = useState("");
 
-  const selectedCollege = sampleColleges.find((college) => college.id === collegeId) ?? sampleColleges[0];
-  const collegeChannels = sampleChannels.filter((channel) => channel.collegeId === collegeId);
+  const selectedCollege =
+    sampleColleges.find((college) => college.id === collegeId) ??
+    sampleColleges[0];
+  const collegeChannels = sampleChannels.filter(
+    (channel) => channel.collegeId === collegeId,
+  );
   const hasSamples = collegeChannels.length > 0;
 
   function chooseCollege(nextCollegeId: string) {
@@ -21,22 +29,43 @@ export default function ChannelBrowser() {
   }
 
   // Calculate the results from state instead of storing a second copy.
-  const filteredChannels = filterChannels(sampleChannels, collegeId, searchText);
+  const filteredChannels = filterChannels(
+    sampleChannels,
+    collegeId,
+    searchText,
+  );
 
   return (
-    <section aria-labelledby="channel-browser-heading" className="space-y-6">
-      <div>
-        <h2 id="channel-browser-heading" className="text-2xl font-bold tracking-tight text-blue-950 sm:text-3xl">
-          {selectedCollege.name} — sample channels
-        </h2>
-        <p id="sample-catalog-note" className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600">
-          Choose from four colleges in this prototype. Only Queens College has sample courses so far. These are not live class discussions or a complete course catalog.
-        </p>
+    <section
+      aria-labelledby="channel-browser-heading"
+      className="channel-browser space-y-6"
+    >
+      <div className="section-heading">
+        <div>
+          <p className="eyebrow">Find your people</p>
+          <h2
+            id="channel-browser-heading"
+            className="text-2xl font-bold tracking-tight text-blue-950 sm:text-3xl"
+          >
+            Explore channels
+          </h2>
+          <p
+            id="sample-catalog-note"
+            className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600"
+          >
+            Choose a campus and find a class conversation. Queens College has
+            three demo channels with working discussions. More campuses are on
+            the way.
+          </p>
+        </div>
       </div>
 
-      <div className="grid max-w-3xl gap-5 sm:grid-cols-2">
+      <div className="channel-filters grid gap-5 sm:grid-cols-2">
         <div className="space-y-2">
-          <label htmlFor="college-select" className="block text-sm font-semibold text-slate-800">
+          <label
+            htmlFor="college-select"
+            className="block text-sm font-semibold text-slate-800"
+          >
             Choose your college
           </label>
           <select
@@ -47,12 +76,17 @@ export default function ChannelBrowser() {
             className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
             {sampleColleges.map((college) => (
-              <option key={college.id} value={college.id}>{college.name}</option>
+              <option key={college.id} value={college.id}>
+                {college.name}
+              </option>
             ))}
           </select>
         </div>
         <div className="space-y-2">
-          <label htmlFor="class-search" className="block text-sm font-semibold text-slate-800">
+          <label
+            htmlFor="class-search"
+            className="block text-sm font-semibold text-slate-800"
+          >
             Search classes
           </label>
           <input
@@ -62,7 +96,9 @@ export default function ChannelBrowser() {
             aria-describedby="sample-catalog-note"
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}
-            placeholder={hasSamples ? "Try CS 211 or programming" : "No sample courses yet"}
+            placeholder={
+              hasSamples ? "Try CS 211 or programming" : "No sample courses yet"
+            }
             className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder:text-slate-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
           />
         </div>
@@ -90,20 +126,29 @@ export default function ChannelBrowser() {
       )}
 
       {filteredChannels.length > 0 && (
-        <ul className="grid gap-4 md:grid-cols-3">
+        <ul className="channel-grid grid gap-4 md:grid-cols-3">
           {filteredChannels.map((channel) => (
-            <li
-              key={getSampleChannelId(channel)}
-              className="rounded-2xl border border-slate-200 bg-slate-50"
-            >
+            <li key={getSampleChannelId(channel)} className="course-card">
               <Link
                 href={`/channels/${getSampleChannelId(channel)}`}
                 className="block h-full rounded-2xl p-6 transition-colors hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700"
               >
-                <p className="mb-5 text-xs font-semibold uppercase tracking-wider text-blue-700">Sample channel</p>
-                <h3 className="text-xl font-bold text-blue-950">{channel.code}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{channel.name}</p>
-                <span className="mt-5 inline-block text-sm font-semibold text-blue-700">View sample channel →</span>
+                <div className="course-card-top">
+                  <span className="course-symbol" aria-hidden="true">
+                    #
+                  </span>
+                  <span className="course-tag">Class channel</span>
+                </div>
+                <p className="course-campus">{selectedCollege.name}</p>
+                <h3 className="text-xl font-bold text-blue-950">
+                  {channel.code}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  {channel.name}
+                </p>
+                <span className="mt-5 inline-block text-sm font-semibold text-blue-700">
+                  Open discussion
+                </span>
               </Link>
             </li>
           ))}

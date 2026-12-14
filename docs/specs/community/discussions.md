@@ -156,3 +156,6 @@ pagination, live updates, leaving a channel, and student-created channels.
 Authentication is owned by
 [auth](../auth.md). The homepage "My posts" list is owned by
 [posts](posts.md).
+
+## Presentation
+The conversation uses purple accents and white composer and post surfaces on a light background. The composer displays the current student’s initials; post and reply avatars use initials derived only from their API display name. Anonymous post avatars show a question mark, never the stored author’s initials. These avatars are decorative; visible author names remain the accessible identity. Styling preserves all existing API calls, membership checks, error states, attribution controls and form submission behavior.

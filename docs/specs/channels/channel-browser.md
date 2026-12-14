@@ -17,11 +17,11 @@ Students need a way to find a class discussion space. A college selector and sea
 - `docs/specs/channels/channel-browser.md`: this behavior contract.
 
 ## Behavior
-- The homepage displays “CUNYVerse” with the subtitle “Connect with students across CUNY.” Its introduction explains the community idea, and a visible prototype label distinguishes the sample channel catalog from a full CUNY course directory.
-- The introduction and sample cards adapt to narrow and wide screens. Sample cards link to channel pages. Queens College samples have database-backed discussions; other college choices remain illustrative samples without discussion spaces.
+- The homepage uses a purple community shell with a CUNYVerse header, Explore channels and My posts navigation, the signed-in name and sign-out control, and a prototype footer. A compact welcome banner introduces the community and links to the channel browser. The channel browser heading is “Explore channels”; the college selector identifies the current campus.
+- The welcome banner and sample cards adapt to narrow and wide screens. Sample cards link to channel pages. Queens College samples have database-backed discussions; other college choices remain illustrative samples without discussion spaces.
 - The browser-tab title is “CUNYVerse | Your CUNY community”.
 - A native dropdown has a visible, associated “Choose your college” label and these initial prototype choices, in order: Queens College, Brooklyn College, Hunter College, City College. This selection is not presented as the complete CUNY directory.
-- Queens College is selected initially. The section heading displays the selected college name followed by “— sample channels”.
+- Queens College is selected initially. Each course card identifies the selected college.
 - Changing colleges clears the search text. The choices and search are component state; refreshing resets to Queens College with an empty search.
 - Only Queens College has sample courses. Each sample channel carries a college ID, and search applies only to the selected college's samples.
 - For colleges without sample courses, the browser displays “No sample channels available for this college yet.”, disables search, and offers “Show Queens College samples”. Activating that button selects Queens College, clears search, re-enables search, and displays all three samples. The message describes sample-data availability, not actual course or channel availability.
@@ -45,14 +45,14 @@ Students need a way to find a class discussion space. A college selector and sea
 | State / input | Behavior |
 |---|---|
 | Initial visit or empty input | All three sample channels appear. |
-| Initial visit: page identity | The main heading is “CUNYVerse”; Queens College appears in the sample-channel section heading. |
+| Initial visit: page identity | The welcome banner introduces the community; Queens College appears in the selector and course cards. |
 | `cs 211` | Only the CS 211 sample appears. |
 | `PROGRAMMING` | CS 111 and CS 211 appear. |
 | `  cs 313  ` | Only the CS 313 sample appears. |
 | `biology` (unmatched input) | No cards appear; the no-results message appears. |
 | Spaces only (boundary case) | All three sample channels appear. |
 | Clear search after no results | All three sample channels reappear. |
-| Select Brooklyn College, Hunter College, or City College | Selected heading updates; no sample cards; search disabled; sample-availability message and return button appear. |
+| Select Brooklyn College, Hunter College, or City College | Selected college updates; no sample cards; search disabled; sample-availability message and return button appear. |
 | Search `cs 211`, then change colleges | Search clears; Queens College cards do not appear under another college. |
 | Return with “Show Queens College samples” | Queens College is selected, search is empty and enabled, and all three cards appear. |
 | Switch back with the dropdown | Same reset behavior as the return button. |
@@ -65,7 +65,7 @@ Students need a way to find a class discussion space. A college selector and sea
 ## Verify
 - From the repository root, run `pnpm test`, `pnpm typecheck`, and `pnpm build`; each succeeds before the change is considered complete.
 - Run `pnpm dev`, open `http://localhost:3000`, and perform every example above.
-- Confirm the main heading, subtitle, and sample-channel section heading match the Behavior section.
+- Confirm the welcome banner, Explore channels heading, campus selector, and account navigation match the Behavior section.
 - Use only the keyboard to operate the college dropdown, search input, and return button. Confirm associated labels and visible focus. Search is disabled only for colleges without samples.
 - In browser developer tools, confirm college changes and typing produce no new API requests from the channel browser. Opening a channel may request its discussion; the existing My posts request is independent.
 - Sign in first (see [auth/email-sign-in.md](../auth/email-sign-in.md)). Open “Development details” with the keyboard and confirm the signed-in email appears and the health-check link works with a healthy database.
@@ -89,3 +89,6 @@ Students need a way to find a class discussion space. A college selector and sea
 - Sign-in and CUNY email verification are described in [auth/email-sign-in.md](../auth/email-sign-in.md). Enrollment verification is not specified yet.
 - Complete CUNY directory coverage, live course catalogs, saved college preferences, student-created channels, and study-session scheduling are deferred.
 - Post APIs and the My posts section are described in [community/posts.md](../community/posts.md); this selector does not change that feature.
+
+## Presentation
+The shared shell, typography, purple tokens, welcome illustration, channel cards, and community guidance are styled in `apps/web/app/globals.css` and `apps/web/app/components/community-shell.tsx`. The shell includes a skip-to-content link. Homepage anchor links scroll to channel discovery and My posts. Channel pages reuse the header, account controls and footer. Body text uses at least 16px; supporting labels use 14px, with smaller secondary metadata. Desktop uses a community-guidance sidebar that stacks on smaller screens. No counts, membership badges, activity statistics or availability claims are fabricated. The catalog is still limited to the same three samples.
